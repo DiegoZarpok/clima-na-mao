@@ -114,8 +114,9 @@ class _TelaEntrarState extends State<TelaEntrar> {
                       const Espaco(16),
                       BotaoPrincipal('Entrar', key: const Key('botao-entrar'), onPressed: _entrar),
                       const Espaco(16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           const Text('Ainda não tem conta?'),
                           TextButton(

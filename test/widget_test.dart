@@ -54,26 +54,45 @@ void main() {
   });
 
   group('Login', () {
-    testWidgets('senha errada mostra aviso e não entra', (tester) async {
-      await tester.pumpWidget(ClimaNaMaoApp(estado: AppEstado()));
+    Future<void> abrirApp(WidgetTester tester, AppEstado estado) async {
+      tester.view.physicalSize = const Size(1280, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(ClimaNaMaoApp(estado: estado));
       await tester.pumpAndSettle();
+    }
+
+    Future<void> esperarAvisos(WidgetTester tester) async {
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('senha errada mostra aviso e não entra', (tester) async {
+      final estado = AppEstado();
+      await abrirApp(tester, estado);
       await tester.enterText(find.byKey(const Key('login-email')), 'diego@climanamao.com');
       await tester.enterText(find.byKey(const Key('login-senha')), '000000');
+      await tester.ensureVisible(find.byKey(const Key('botao-entrar')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('botao-entrar')));
       await tester.pumpAndSettle();
+      expect(estado.logado, isFalse);
       expect(find.byKey(const Key('botao-entrar')), findsOneWidget);
+      await esperarAvisos(tester);
     });
 
     testWidgets('conta de demonstração entra no app', (tester) async {
       final estado = AppEstado();
-      await tester.pumpWidget(ClimaNaMaoApp(estado: estado));
-      await tester.pumpAndSettle();
+      await abrirApp(tester, estado);
       await tester.enterText(find.byKey(const Key('login-email')), 'diego@climanamao.com');
       await tester.enterText(find.byKey(const Key('login-senha')), '123456');
+      await tester.ensureVisible(find.byKey(const Key('botao-entrar')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('botao-entrar')));
       await tester.pumpAndSettle();
       expect(estado.logado, isTrue);
       expect(find.byKey(const Key('botao-entrar')), findsNothing);
+      await esperarAvisos(tester);
     });
   });
 }
